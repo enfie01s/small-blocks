@@ -1,0 +1,59 @@
+package net.aristia.smallblocks;
+
+import org.bukkit.Chunk;
+import org.bukkit.World;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** Blocks cut into slabs, panels, covers, quarter blocks, strips, posts and corners that share a block space. */
+public final class SmallBlocks extends JavaPlugin {
+    private Settings settings;
+    private Pieces pieces;
+    private Items items;
+    private Building building;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        settings = Settings.read(getConfig(), getLogger());
+        pieces = new Pieces(this);
+        items = new Items(this);
+        building = new Building(this, pieces, items);
+        getServer().getPluginManager().registerEvents(new Events(this, pieces, items, building), this);
+        for (World world : getServer().getWorlds()) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                if (chunk.isEntitiesLoaded()) {
+                    pieces.load(java.util.List.of(chunk.getEntities()));
+                }
+            }
+        }
+        long start = System.nanoTime();
+        int recipes = items.addRecipes();
+        getLogger().info("Added " + recipes + " stonecutter recipes in " + (System.nanoTime() - start) / 1_000_000 + " ms");
+        getServer().getScheduler().runTaskTimer(this, () -> {
+            pieces.solidifyNearPlayers();
+            pieces.checkNeighbours();
+            building.updatePreviews();
+        }, 1, 2);
+    }
+
+    @Override
+    public void onDisable() {
+        if (building != null) {
+            building.close();
+            pieces.close();
+            items.removeRecipes();
+        }
+    }
+
+    Settings settings() {
+        return settings;
+    }
+
+    Pieces pieces() {
+        return pieces;
+    }
+
+    Items items() {
+        return items;
+    }
+}

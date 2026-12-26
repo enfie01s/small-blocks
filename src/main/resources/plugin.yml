@@ -1,0 +1,9 @@
+name: SmallBlocks
+version: ${project.version}
+main: net.aristia.smallblocks.SmallBlocks
+api-version: '1.21'
+description: Slabs, panels, covers, quarter blocks, strips, posts and corners that share a block space.
+permissions:
+  smallblocks.use:
+    description: Place and break small blocks
+    default: true

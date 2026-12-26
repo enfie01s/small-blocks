@@ -1,0 +1,19 @@
+# The shapes players can cut in a stonecutter. Pieces already placed stay if you remove a shape.
+shapes: [slab, panel, cover, quarter_block, strip, post, corner]
+
+# The most pieces in one chunk (16 by 16 blocks, full height).
+max-pieces-per-chunk: 500
+
+# Solid pieces are made of invisible cubes, which the server has to keep track of. A panel lying against
+# a normal block needs 1; a panel in mid-air needs 16. This is the most of them in one chunk.
+max-solid-cubes-per-chunk: 400
+
+# Full blocks that can't be cut, as well as the ones that never can (chests, TNT, sand, bedrock and so on).
+blocked-blocks: []
+
+# Pieces are solid only near players, which is what keeps big builds from slowing the server. How close, in
+# blocks (3 to 16). Animals and dropped items further away than this fall through pieces.
+solid-distance: 5
+
+# How far away pieces can be seen, in blocks (for a player whose Entity Distance is 100%). Lower is smoother.
+view-distance: 48
