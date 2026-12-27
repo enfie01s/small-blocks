@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemRarity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
@@ -43,7 +44,6 @@ final class Items {
         meta.itemName(Component.translatable(material.translationKey()).append(Component.text(" " + shape.label)));
         meta.setItemModel(looksLike(shape, material).getKey());
         meta.setRarity(ItemRarity.COMMON);
-        meta.setEnchantmentGlintOverride(true);
         meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, shape.id() + ";" + material.name());
         item.setItemMeta(meta);
         return item;
@@ -62,7 +62,16 @@ final class Items {
         return material == null ? null : new Held(Shape.byId(parts[0]), material);
     }
 
-    /** The nearest thing the game has a picture of, or the block itself. The glint tells them apart. */
+    /** Takes the shimmer off pieces made before 1.2.0, so they stack with new ones. */
+    void removeShimmer(Inventory inventory) {
+        for (ItemStack item : inventory.getContents()) {
+            if (read(item) != null && item.getItemMeta().hasEnchantmentGlintOverride()) {
+                item.editMeta(meta -> meta.setEnchantmentGlintOverride(null));
+            }
+        }
+    }
+
+    /** The nearest thing the game has a picture of, or the block itself, for players without the resource pack. */
     private static Material looksLike(Shape shape, Material material) {
         String ending = switch (shape) {
             case SLAB -> "_SLAB";
