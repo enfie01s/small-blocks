@@ -41,8 +41,7 @@ bookcases and window frames, with no mod or resource pack for players to install
 It needs [Paper](https://papermc.io) 26.1.2 and Java 25, and no other plugins. Put the jar in the server's
 `plugins` folder and restart. To update, replace the old jar: pieces and settings are kept.
 
-To get the jar, build it (see [Changing the plugin](#changing-the-plugin)) or download it from the latest
-**CI** run under **Actions**.
+Download the jar from the latest **CI** run under **Actions**.
 
 ## Using it
 
@@ -143,12 +142,3 @@ Game rules see those shulkers as monsters. SmallBlocks lets its own through clai
 If you remove the plugin, pieces stay visible but can't be broken or stood on. To remove them all as well,
 run `/minecraft:kill @e[type=minecraft:block_display]` in each area first. That also removes any other
 plugin's block displays.
-
-## Changing the plugin
-
-1. Change the source, and raise `<version>` in `pom.xml`.
-2. Run `bash build.sh`. It runs the tests and builds `target/SmallBlocks-<version>.jar` in Docker, so Java isn't
-   needed. With Java 25 and Maven installed, `mvn package` does the same.
-3. Commit it and open a pull request. CI runs the tests and keeps the jar.
-
-When Paper moves to a new Minecraft version, change `<paper.version>` in `pom.xml` and build again.
