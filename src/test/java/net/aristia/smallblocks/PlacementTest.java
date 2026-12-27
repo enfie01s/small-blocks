@@ -121,6 +121,15 @@ class PlacementTest {
     }
 
     @Test
+    void turnsClockwise() {
+        Box west = new Box(0, 0, 0, 2, 8, 8);
+        assertEquals(new Box(0, 0, 0, 8, 8, 2), west.turned(1)); // north
+        assertEquals(new Box(6, 0, 0, 8, 8, 8), west.turned(2)); // east
+        assertEquals(new Box(0, 0, 6, 8, 8, 8), west.turned(-1)); // south
+        assertEquals(west, west.turned(4));
+    }
+
+    @Test
     void savedBoxesReadBack() {
         Box box = new Box(1, 2, 3, 4, 5, 6);
         assertEquals(box, Box.decode(box.encode()));

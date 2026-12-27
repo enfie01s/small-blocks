@@ -1,5 +1,6 @@
 package net.aristia.smallblocks;
 
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.List;
 import org.bukkit.Bukkit;
@@ -236,6 +237,11 @@ final class Events implements Listener {
     @EventHandler
     void onLoad(EntitiesLoadEvent event) {
         pieces.load(event.getEntities());
+    }
+
+    @EventHandler
+    void onAdd(EntityAddToWorldEvent event) {
+        pieces.addedByOthers(event.getEntity());
     }
 
     @EventHandler

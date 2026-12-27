@@ -30,6 +30,15 @@ public record Box(int x1, int y1, int z1, int x2, int y2, int z2) {
         return x1 < o.x2 && o.x1 < x2 && y1 < o.y2 && o.y1 < y2 && z1 < o.z2 && o.z1 < z2;
     }
 
+    /** This box after turning the block space clockwise, seen from above, in quarter turns. */
+    Box turned(int quarters) {
+        Box box = this;
+        for (int i = Math.floorMod(quarters, 4); i > 0; i--) {
+            box = new Box(UNITS - box.z2, box.y1, box.x1, UNITS - box.z1, box.y2, box.x2);
+        }
+        return box;
+    }
+
     String encode() {
         return x1 + "," + y1 + "," + z1 + "," + x2 + "," + y2 + "," + z2;
     }

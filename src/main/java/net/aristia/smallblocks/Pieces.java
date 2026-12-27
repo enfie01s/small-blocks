@@ -55,6 +55,7 @@ final class Pieces {
     private final Map<UUID, Map<Long, Map<Long, Cell>>> worlds = new HashMap<>();
     private final Set<Cell> active = new HashSet<>();
     private final ArrayDeque<Cell> toCheck = new ArrayDeque<>();
+    private final List<BlockDisplay> added = new ArrayList<>();
     private Map<UUID, Location> lastSeen = Map.of();
     private boolean warned;
 
@@ -103,13 +104,17 @@ final class Pieces {
     Piece place(Block block, Shape shape, Material material, Box box) {
         BlockDisplay display = block.getWorld().spawn(centre(block), BlockDisplay.class, d -> {
             show(d, material, box, 0);
-            d.getPersistentDataContainer().set(pieceKey, PersistentDataType.STRING,
-                shape.id() + ";" + material.name() + ";" + box.encode());
+            save(d, shape, material, box);
         });
         Piece piece = new Piece(shape, material, box, display);
         Cell cell = add(block, piece);
         update(cell);
         return piece;
+    }
+
+    private void save(BlockDisplay display, Shape shape, Material material, Box box) {
+        display.getPersistentDataContainer().set(pieceKey, PersistentDataType.STRING,
+            shape.id() + ";" + material.name() + ";" + box.encode());
     }
 
     void remove(Cell cell, Piece piece) {
@@ -188,6 +193,27 @@ final class Pieces {
     // Loading and saving
 
     void load(Collection<? extends Entity> entities) {
+        load(entities, false);
+    }
+
+    /** An entity appeared: a piece, if WorldEdit pasted it or undid removing it. */
+    void addedByOthers(Entity entity) {
+        if (entity instanceof BlockDisplay display && display.getPersistentDataContainer().has(pieceKey)) {
+            added.add(display);
+        }
+    }
+
+    /** Takes in pieces that appeared since last time. Those placed or loaded as usual are already known. */
+    void loadAdded() {
+        if (!added.isEmpty()) {
+            List<BlockDisplay> now = added.stream().filter(Entity::isValid).toList();
+            added.clear();
+            load(now, true);
+        }
+    }
+
+    /** @param pasted whether these may land on pieces already there, which then stay instead */
+    private void load(Collection<? extends Entity> entities, boolean pasted) {
         Set<Cell> changed = new HashSet<>();
         for (Entity entity : entities) {
             if (!(entity instanceof BlockDisplay display)) {
@@ -208,8 +234,21 @@ final class Pieces {
                 if (material == null) {
                     throw new IllegalArgumentException("Unknown block " + parts[1]);
                 }
+                Shape shape = Shape.byId(parts[0]);
+                Box box = Box.decode(parts[2]);
+                if (display.getYaw() != 0 || display.getPitch() != 0) {
+                    // Pasted by WorldEdit after a rotate, which turns the display but not the box saved on it.
+                    box = box.turned(Math.round(display.getYaw() / 90));
+                    display.setRotation(0, 0);
+                    show(display, material, box, 0);
+                    save(display, shape, material, box);
+                }
+                if (pasted && known != null && known.boxes().stream().anyMatch(box::overlaps)) {
+                    display.remove();
+                    continue;
+                }
                 display.setViewRange((float) (plugin.settings().viewDistance() / 64.0));
-                changed.add(add(block, new Piece(Shape.byId(parts[0]), material, Box.decode(parts[2]), display)));
+                changed.add(add(block, new Piece(shape, material, box, display)));
             } catch (RuntimeException e) {
                 plugin.getLogger().warning("Ignored a piece at " + block.getX() + " " + block.getY() + " "
                     + block.getZ() + ": " + e.getMessage());

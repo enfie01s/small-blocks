@@ -33,6 +33,7 @@ public final class SmallBlocks extends JavaPlugin {
         int recipes = items.addRecipes();
         getLogger().info("Added " + recipes + " stonecutter recipes in " + (System.nanoTime() - start) / 1_000_000 + " ms");
         getServer().getScheduler().runTaskTimer(this, () -> {
+            pieces.loadAdded();
             pieces.solidifyNearPlayers();
             pieces.checkNeighbours();
             building.updatePreviews();
