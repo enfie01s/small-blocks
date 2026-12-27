@@ -1,5 +1,6 @@
 package net.aristia.smallblocks;
 
+import java.io.IOException;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -19,6 +20,13 @@ public final class SmallBlocks extends JavaPlugin {
         items = new Items(this);
         building = new Building(this, pieces, items);
         getServer().getPluginManager().registerEvents(new Events(this, pieces, items, building), this);
+        if (settings.resourcePack()) {
+            try {
+                getServer().getPluginManager().registerEvents(new Pack(this), this);
+            } catch (IOException e) {
+                getLogger().warning("Players won't be offered the inventory pictures: " + e);
+            }
+        }
         Menu menu = new Menu(this, items);
         getServer().getPluginManager().registerEvents(menu, this);
         registerCommand("smallblocks", "Pick small blocks in creative mode", menu);

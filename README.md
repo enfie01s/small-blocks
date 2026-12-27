@@ -2,7 +2,7 @@
 
 **Build with pieces smaller than a block, on a normal Minecraft server.** SmallBlocks cuts full blocks into slabs,
 panels, covers, strips, posts and corners, and lets them share one block space. Make real tables, chairs,
-bookcases and window frames, with no mod or resource pack for players to install.
+bookcases and window frames, with no mod for players to install.
 
 ![A room with a table, two chairs, a filled bookcase, shelves, a window frame and a chequered rug, all made of small pieces](docs/images/room.jpg)
 
@@ -11,6 +11,7 @@ bookcases and window frames, with no mod or resource pack for players to install
 ## What makes it good
 
 - **Nothing for players to install.** It's a server plugin, so anyone on Java Edition 1.20.5 or newer can join and build.
+- **Each piece has its own picture** in the inventory and the stonecutter, from a small resource pack the server offers.
 - **Pieces share a block space.** A table top and four legs fit in one block.
 - **You can stand on them.** Pieces are solid in their own shape, down to a post a quarter of a block wide.
 - **You see it before you place it.** A glowing outline shows where the piece will go, and it's cut to fit
@@ -35,6 +36,14 @@ bookcases and window frames, with no mod or resource pack for players to install
 | Strip | 1/4 by 1/4, full length | 16 |
 | Post | 1/4 by 1/4, through the middle | 16 |
 | Corner | 1/2 each way | 8 |
+
+## Pictures in the inventory
+
+Java players are offered a small resource pack (about 1.5 MB) when they join. It shows each piece in its real shape
+and texture. Players who say no can still do everything: pieces then borrow the nearest picture the game has, such
+as a trapdoor for a panel, or the full block. Bedrock players, and Java versions older than 26.1.2, see those too.
+
+Players download the pack from this plugin's releases, not from your server. To turn it off, set `resource-pack: false`.
 
 ## Installing
 
@@ -118,7 +127,8 @@ More about WorldEdit:
 ## Known limits
 
 - Bedrock players (through Geyser) probably can't see pieces, but can still bump into them.
-- A piece shows the whole block's texture squeezed to its size. Plugins can't crop it without a resource pack.
+- A piece shows the whole block's texture squeezed to its size. Its picture in the inventory is cropped
+  instead, so the two can look a little different.
 - Pieces can't be turned back into blocks, and normal blocks can't share a space with them.
 - Pieces are solid only near players. Animals and dropped items further away fall through them.
 - A cover with no block behind it is solid to 1/4 of a block, not 1/8, to keep the server fast.

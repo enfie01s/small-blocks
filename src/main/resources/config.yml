@@ -17,3 +17,7 @@ solid-distance: 5
 
 # How far away pieces can be seen, in blocks (for a player whose Entity Distance is 100%). Lower is smoother.
 view-distance: 48
+
+# Offers Java players a small resource pack when they join, so pieces have their own pictures in the inventory.
+# Anyone who says no sees the nearest thing the game has. Players download it from GitHub, not from this server.
+resource-pack: true
