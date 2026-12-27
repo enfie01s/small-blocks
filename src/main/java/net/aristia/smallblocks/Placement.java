@@ -1,6 +1,9 @@
 package net.aristia.smallblocks;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.TreeSet;
 
 /** Works out where a piece goes from the point that was clicked. */
 final class Placement {
@@ -67,51 +70,75 @@ final class Placement {
     }
 
     /**
-     * Shortens a piece so it fits beside the ones already there, never making it thinner.
+     * Shortens a piece so it fits beside the ones already there, never making it thinner. Of the gaps it could go
+     * in, it takes the one that was clicked, and fills as much of it as it can. Beside the corner of a piece, where
+     * the click is in two equal gaps, it takes the one the click is furthest into.
      *
+     * @param p the clicked point inside the block space, in eighths, just off the clicked surface
      * @return the piece that fits, or null if there's no room
      */
-    static Box fit(Shape shape, Box wanted, Collection<Box> taken) {
-        Box box = wanted;
-        while (true) {
-            Box hit = null;
-            for (Box other : taken) {
-                if (box.overlaps(other)) {
-                    hit = other;
-                    break;
+    static Box fit(Box wanted, double[] p, Collection<Box> taken) {
+        List<Box> inTheWay = taken.stream().filter(wanted::overlaps).toList();
+        if (inTheWay.isEmpty()) {
+            return wanted;
+        }
+        List<List<int[]>> lengths = new ArrayList<>();
+        for (int axis = 0; axis < 3; axis++) {
+            lengths.add(lengths(wanted, axis, inTheWay));
+        }
+        Box best = null;
+        double nearest = 0;
+        double deepest = 0;
+        for (int[] x : lengths.get(0)) {
+            for (int[] y : lengths.get(1)) {
+                for (int[] z : lengths.get(2)) {
+                    Box box = new Box(x[0], y[0], z[0], x[1], y[1], z[1]);
+                    // Only the directions it was cut in count: the others are the same for every choice.
+                    double away = away(x, p[0]) + away(y, p[1]) + away(z, p[2]);
+                    double depth = Math.min(depth(x, p[0]), Math.min(depth(y, p[1]), depth(z, p[2])));
+                    boolean better = best == null || away < nearest - 1e-9
+                        || (away < nearest + 1e-9 && (box.volume() > best.volume()
+                            || (box.volume() == best.volume() && depth > deepest)));
+                    if (better && inTheWay.stream().noneMatch(box::overlaps)) {
+                        best = box;
+                        nearest = away;
+                        deepest = depth;
+                    }
                 }
             }
-            if (hit == null) {
-                return box;
-            }
-            Box best = null;
-            for (int axis = 0; axis < 3; axis++) {
-                if (wanted.maxs()[axis] - wanted.mins()[axis] != Box.UNITS) {
-                    continue; // only full-length directions can be cut
-                }
-                best = larger(best, cut(box, axis, hit.maxs()[axis], box.maxs()[axis]));
-                best = larger(best, cut(box, axis, box.mins()[axis], hit.mins()[axis]));
-            }
-            if (best == null) {
-                return null;
-            }
-            box = best;
         }
+        return best;
     }
 
-    private static Box cut(Box box, int axis, int from, int to) {
-        if (from >= to) {
-            return null;
+    /** The stretches a piece could cover along an axis: only full-length directions can be cut. */
+    private static List<int[]> lengths(Box wanted, int axis, List<Box> inTheWay) {
+        int from = wanted.mins()[axis];
+        int to = wanted.maxs()[axis];
+        if (to - from != Box.UNITS) {
+            return List.of(new int[] {from, to});
         }
-        int[] min = box.mins();
-        int[] max = box.maxs();
-        min[axis] = from;
-        max[axis] = to;
-        return Box.of(min, max);
+        TreeSet<Integer> starts = new TreeSet<>(List.of(from));
+        TreeSet<Integer> ends = new TreeSet<>(List.of(to));
+        for (Box other : inTheWay) {
+            starts.add(other.maxs()[axis]);
+            ends.add(other.mins()[axis]);
+        }
+        List<int[]> lengths = new ArrayList<>();
+        for (int start : starts) {
+            for (int end : ends.tailSet(start, false)) {
+                lengths.add(new int[] {start, end});
+            }
+        }
+        return lengths;
     }
 
-    private static Box larger(Box a, Box b) {
-        return a == null || (b != null && b.volume() > a.volume()) ? b : a;
+    private static double away(int[] length, double at) {
+        return Math.max(0, Math.max(length[0] - at, at - length[1]));
+    }
+
+    /** How far a point is from the ends that were cut. */
+    private static double depth(int[] length, double at) {
+        return Math.min(length[0] == 0 ? Box.UNITS : at - length[0], length[1] == Box.UNITS ? Box.UNITS : length[1] - at);
     }
 
     /** Rests on the clicked surface, which may be another piece part-way through the space. */

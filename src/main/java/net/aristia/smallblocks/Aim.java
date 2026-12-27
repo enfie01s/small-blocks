@@ -1,5 +1,6 @@
 package net.aristia.smallblocks;
 
+import java.util.List;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -96,8 +97,9 @@ record Aim(Cell cell, Piece piece, Block block, Vector point, int axis, int sign
             Math.clamp((point.getY() - target.getY()) * Box.UNITS, 0, Box.UNITS),
             Math.clamp((point.getZ() - target.getZ()) * Box.UNITS, 0, Box.UNITS)};
         Cell there = pieces.at(target);
-        Box box = Placement.fit(shape, Placement.aim(shape, axis, sign, inside),
-            there == null ? java.util.List.of() : there.boxes());
+        Box wanted = Placement.aim(shape, axis, sign, inside);
+        inside[axis] += sign * 0.05;
+        Box box = Placement.fit(wanted, inside, there == null ? List.of() : there.boxes());
         return box == null ? null : new Spot(target, box);
     }
 

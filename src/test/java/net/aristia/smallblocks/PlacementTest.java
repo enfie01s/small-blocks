@@ -46,16 +46,49 @@ class PlacementTest {
     @Test
     void shortensToFitButNeverThins() {
         Box floor = new Box(0, 0, 0, 8, 2, 8);
-        assertEquals(new Box(0, 2, 0, 2, 8, 8), Placement.fit(Shape.PANEL, new Box(0, 0, 0, 2, 8, 8), List.of(floor)));
-        assertNull(Placement.fit(Shape.PANEL, floor, List.of(floor)));
-        assertNull(Placement.fit(Shape.CORNER, new Box(0, 0, 0, 4, 4, 4), List.of(floor)));
+        assertEquals(new Box(0, 2, 0, 2, 8, 8), Placement.fit(new Box(0, 0, 0, 2, 8, 8), new double[] {1, 2.05, 4}, List.of(floor)));
+        assertNull(Placement.fit(floor, new double[] {4, 0, 4}, List.of(floor)));
+        assertNull(Placement.fit(new Box(0, 0, 0, 4, 4, 4), new double[] {1, 2, 1}, List.of(floor)));
+    }
+
+    @Test
+    void goesOnTheSideOfAPostThatWasClicked() {
+        Box post = new Box(3, 0, 3, 5, 8, 5);
+        Box left = new Box(0, 0, 0, 3, 2, 8);
+        Box right = new Box(5, 0, 0, 8, 2, 8);
+        double[] onTheLeft = {2.5, 0, 4};
+        double[] onTheRight = {5.5, 0, 4};
+        assertEquals(left, fitOnFloor(onTheLeft, List.of(post)));
+        assertEquals(right, fitOnFloor(onTheRight, List.of(post)));
+        assertEquals(right, fitOnFloor(onTheRight, List.of(post, left)));
+        assertEquals(left, fitOnFloor(onTheLeft, List.of(post, right)));
+        assertEquals(new Box(0, 0, 0, 8, 2, 3), fitOnFloor(new double[] {4, 0, 2.5}, List.of(post)));
+        // Beside the post's corner: the side it's further towards.
+        assertEquals(right, fitOnFloor(new double[] {5.8, 0, 2.6}, List.of(post)));
+        assertEquals(new Box(0, 0, 0, 8, 2, 3), fitOnFloor(new double[] {5.4, 0, 2.2}, List.of(post)));
+        assertEquals(new Box(0, 0, 5, 8, 2, 8), fitOnFloor(new double[] {4, 0, 5.5}, List.of(post)));
+    }
+
+    @Test
+    void goesBesideAPostWhenThePostIsClicked() {
+        List<Box> taken = List.of(new Box(3, 0, 3, 5, 8, 5), new Box(0, 0, 0, 3, 2, 8));
+        // Low on the post's right side: flat on the floor there.
+        Box low = Placement.aim(Shape.PANEL, 0, 1, new double[] {5, 1, 4});
+        assertEquals(new Box(5, 0, 0, 8, 2, 8), Placement.fit(low, new double[] {5.05, 1, 4}, taken));
+        // Halfway up: standing against it.
+        Box middle = Placement.aim(Shape.PANEL, 0, 1, new double[] {5, 4, 4});
+        assertEquals(new Box(5, 0, 0, 7, 8, 8), Placement.fit(middle, new double[] {5.05, 4, 4}, taken));
+    }
+
+    private static Box fitOnFloor(double[] p, List<Box> taken) {
+        return Placement.fit(Placement.aim(Shape.PANEL, Y, 1, p), new double[] {p[0], p[1] + 0.05, p[2]}, taken);
     }
 
     @Test
     void aTableFitsInOneSpace() {
         List<Box> pieces = new ArrayList<>(List.of(new Box(0, 6, 0, 8, 8, 8)));
         for (double[] at : new double[][] {{1, 1}, {7, 1}, {1, 7}, {7, 7}}) {
-            Box leg = Placement.fit(Shape.STRIP, onFloor(Shape.STRIP, at[0], at[1]), pieces);
+            Box leg = Placement.fit(onFloor(Shape.STRIP, at[0], at[1]), new double[] {at[0], 0.05, at[1]}, pieces);
             assertEquals(6, leg.y2());
             pieces.add(leg);
         }
@@ -70,8 +103,8 @@ class PlacementTest {
             for (int i = 0; i < 30; i++) {
                 Shape shape = Shape.values()[random.nextInt(Shape.values().length)];
                 double[] p = {random.nextDouble() * 8, random.nextDouble() * 8, random.nextDouble() * 8};
-                Box box = Placement.fit(shape,
-                    Placement.aim(shape, random.nextInt(3), random.nextBoolean() ? 1 : -1, p), pieces);
+                Box box = Placement.fit(
+                    Placement.aim(shape, random.nextInt(3), random.nextBoolean() ? 1 : -1, p), p, pieces);
                 if (box != null) {
                     pieces.forEach(other -> assertFalse(other.overlaps(box)));
                     pieces.add(box);
