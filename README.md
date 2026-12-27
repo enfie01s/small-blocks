@@ -41,7 +41,7 @@ bookcases and window frames, with no mod or resource pack for players to install
 It needs [Paper](https://papermc.io) 26.1.2 and Java 25, and no other plugins. Put the jar in the server's
 `plugins` folder and restart. To update, replace the old jar: pieces and settings are kept.
 
-Download the jar from the latest **CI** run under **Actions**.
+Download the jar from [Releases](../../releases). The [changelog](CHANGELOG.md) lists what each version changed.
 
 ## Using it
 
