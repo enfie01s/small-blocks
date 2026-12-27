@@ -16,13 +16,44 @@ final class Mesher {
     /** Sides in the order of {@code full}: -x, +x, -y, +y, -z, +z. */
     static final int SIDES = 6;
 
+    /** A panel in mid-air: fewer cubes than this aren't worth saving. */
+    private static final int ENOUGH = 16;
     private static final int U = Box.UNITS;
     private static final int GRID = U * 3; // the space and its neighbours on every side
 
     private Mesher() {
     }
 
+    /**
+     * The cubes for a space. A cover away from any block would take 64 tiny ones, so when it saves cubes, covers
+     * are made solid to twice their thickness instead: an eighth of a block that's barely noticeable.
+     */
     static List<Cube> mesh(Collection<Box> solid, boolean[] full) {
+        List<Cube> exact = fill(solid, full);
+        if (exact.size() <= ENOUGH) {
+            return exact;
+        }
+        List<Cube> thicker = fill(solid.stream().map(Mesher::thicken).toList(), full);
+        return thicker.size() < exact.size() ? thicker : exact;
+    }
+
+    private static Box thicken(Box box) {
+        int[] min = box.mins();
+        int[] max = box.maxs();
+        for (int axis = 0; axis < 3; axis++) {
+            if (max[axis] - min[axis] == 1) {
+                // Towards the lower side where there's room, so nobody floats above a cover.
+                if (min[axis] > 0) {
+                    min[axis]--;
+                } else {
+                    max[axis]++;
+                }
+            }
+        }
+        return Box.of(min, max);
+    }
+
+    private static List<Cube> fill(Collection<Box> solid, boolean[] full) {
         boolean[][][] left = new boolean[GRID][GRID][GRID];
         boolean[][][] allowed = new boolean[GRID][GRID][GRID];
         int remaining = 0;

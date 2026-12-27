@@ -26,6 +26,12 @@ class MesherTest {
     }
 
     @Test
+    void coversTakeFewCubes() {
+        assertEquals(1, Mesher.mesh(List.of(new Box(0, 0, 0, 8, 1, 8)), FLOOR).size());
+        assertEquals(16, Mesher.mesh(List.of(new Box(0, 0, 0, 1, 8, 8)), NONE).size());
+    }
+
+    @Test
     void coversExactlyTheSolidPartOfTheSpace() {
         List<Box> pieces = List.of(PANEL, new Box(0, 2, 0, 2, 8, 8), new Box(6, 3, 6, 8, 8, 8));
         for (boolean[] full : List.of(NONE, FLOOR, new boolean[] {true, true, true, true, true, true})) {

@@ -18,6 +18,7 @@ import org.bukkit.event.block.BlockMultiPlaceEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
@@ -49,7 +50,7 @@ final class Events implements Listener {
         this.building = building;
     }
 
-    // Clicks. A solid piece is clicked through its cube; a cover, through whatever is behind it.
+    // Clicks. A piece is clicked through its cube or, before that is there, through whatever is behind it.
 
     @SuppressWarnings("deprecation") // isInteractable is only a guess for some blocks, which is fine here
     @EventHandler(priority = EventPriority.LOW)
@@ -129,6 +130,14 @@ final class Events implements Listener {
     }
 
     // The cubes aren't creatures.
+
+    /** Claim flags and similar rules that keep monsters out would otherwise stop pieces being solid. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    void onSpawn(CreatureSpawnEvent event) {
+        if (pieces.isCube(event.getEntity())) {
+            event.setCancelled(false);
+        }
+    }
 
     @EventHandler(priority = EventPriority.LOWEST)
     void onDamage(EntityDamageEvent event) {

@@ -56,6 +56,7 @@ final class Pieces {
     private final Set<Cell> active = new HashSet<>();
     private final ArrayDeque<Cell> toCheck = new ArrayDeque<>();
     private Map<UUID, Location> lastSeen = Map.of();
+    private boolean warned;
 
     Pieces(SmallBlocks plugin) {
         this.plugin = plugin;
@@ -150,7 +151,8 @@ final class Pieces {
             return;
         }
         cell.full = fullSides(cell.block());
-        cell.cubes = Mesher.mesh(cell.solidBoxes(), cell.full);
+        cell.refused = false;
+        cell.cubes = Mesher.mesh(cell.boxes(), cell.full);
         if (cell.active) {
             spawnCubes(cell);
         }
@@ -260,7 +262,7 @@ final class Pieces {
             int cubes = 0;
             for (Cell cell : order) {
                 double d = close.get(cell);
-                if (cell.cubes.isEmpty() || d > near * near && !cell.active) {
+                if (cell.refused || cell.cubes.isEmpty() || d > near * near && !cell.active) {
                     continue;
                 }
                 cubes += cell.cubes.size();
@@ -354,11 +356,27 @@ final class Pieces {
         int spawned = 0;
         for (Mesher.Cube cube : cell.cubes) {
             if (!cell.seats.containsKey(cube)) {
-                cell.seats.put(cube, spawnCube(cell, cube));
+                ItemDisplay seat = spawnCube(cell, cube);
                 spawned++;
+                if (!whole(seat)) {
+                    removeCube(seat);
+                    refused(cell);
+                    break;
+                }
+                cell.seats.put(cube, seat);
             }
         }
         return spawned;
+    }
+
+    private void refused(Cell cell) {
+        removeCubes(cell);
+        cell.refused = true;
+        if (!warned) {
+            warned = true;
+            plugin.getLogger().warning("Another plugin stops pieces being solid at " + cell.world.getName() + " "
+                + cell.x + " " + cell.y + " " + cell.z + " (it removes the shulkers). Other places aren't logged.");
+        }
     }
 
     /** A shulker off the block grid snaps back to it unless it's sitting on something. */

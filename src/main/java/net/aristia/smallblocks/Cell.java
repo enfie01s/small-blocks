@@ -22,6 +22,8 @@ final class Cell {
     /** The cubes in the world, each by the seat its shulker sits on. */
     final Map<Mesher.Cube, ItemDisplay> seats = new HashMap<>();
     boolean active;
+    /** Another plugin refused the cubes here, so they aren't tried again until something changes. */
+    boolean refused;
 
     Cell(Block block) {
         world = block.getWorld();
@@ -36,10 +38,6 @@ final class Cell {
 
     List<Box> boxes() {
         return pieces.stream().map(Piece::box).toList();
-    }
-
-    List<Box> solidBoxes() {
-        return pieces.stream().filter(p -> p.shape().solid).map(Piece::box).toList();
     }
 
     double distanceSquared(double px, double py, double pz) {

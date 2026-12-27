@@ -59,21 +59,19 @@ final class Building {
             return;
         }
         Block block = spot.block();
-        if (held.shape().solid && someoneIn(spot)) {
+        if (someoneIn(spot)) {
             return;
         }
         if (pieces.count(block) >= plugin.settings().maxPieces()) {
             player.sendActionBar(Component.text("This chunk has as many small blocks as it can hold"));
             return;
         }
-        if (held.shape().solid) {
-            Cell cell = pieces.at(block);
-            List<Box> solid = new ArrayList<>(cell == null ? List.of() : cell.solidBoxes());
-            solid.add(spot.box());
-            if (pieces.cubesWith(block, solid) > plugin.settings().maxCubes()) {
-                player.sendActionBar(Component.text("This chunk has as many solid small blocks as it can hold"));
-                return;
-            }
+        Cell cell = pieces.at(block);
+        List<Box> solid = new ArrayList<>(cell == null ? List.of() : cell.boxes());
+        solid.add(spot.box());
+        if (pieces.cubesWith(block, solid) > plugin.settings().maxCubes()) {
+            player.sendActionBar(Component.text("This chunk has as many solid small blocks as it can hold"));
+            return;
         }
         ItemStack inHand = player.getInventory().getItemInMainHand();
         Block against = aim.block() != null ? aim.block() : block;
