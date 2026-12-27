@@ -19,6 +19,9 @@ public final class SmallBlocks extends JavaPlugin {
         items = new Items(this);
         building = new Building(this, pieces, items);
         getServer().getPluginManager().registerEvents(new Events(this, pieces, items, building), this);
+        Menu menu = new Menu(this, items);
+        getServer().getPluginManager().registerEvents(menu, this);
+        registerCommand("smallblocks", "Pick small blocks in creative mode", menu);
         for (World world : getServer().getWorlds()) {
             for (Chunk chunk : world.getLoadedChunks()) {
                 if (chunk.isEntitiesLoaded()) {

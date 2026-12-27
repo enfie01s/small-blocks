@@ -1,6 +1,7 @@
 package net.aristia.smallblocks;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -27,11 +28,13 @@ final class Items {
 
     private final SmallBlocks plugin;
     private final NamespacedKey key;
+    private final List<Material> blocks;
     private final List<NamespacedKey> recipes = new ArrayList<>();
 
     Items(SmallBlocks plugin) {
         this.plugin = plugin;
         key = new NamespacedKey(plugin, "item");
+        blocks = Arrays.stream(Material.values()).filter(plugin.settings()::canCut).toList();
     }
 
     ItemStack create(Shape shape, Material material, int amount) {
@@ -85,11 +88,13 @@ final class Items {
         return material;
     }
 
+    /** Every block that can be cut. */
+    List<Material> blocks() {
+        return blocks;
+    }
+
     int addRecipes() {
-        for (Material material : Material.values()) {
-            if (!plugin.settings().canCut(material)) {
-                continue;
-            }
+        for (Material material : blocks) {
             for (Shape shape : plugin.settings().shapes()) {
                 NamespacedKey id = new NamespacedKey(plugin, material.getKey().getKey() + "_" + shape.id());
                 StonecuttingRecipe recipe = new StonecuttingRecipe(id, create(shape, material, shape.perBlock),

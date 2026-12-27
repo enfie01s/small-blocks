@@ -7,3 +7,6 @@ permissions:
   smallblocks.use:
     description: Place and break small blocks
     default: true
+  smallblocks.menu:
+    description: Open the /smallblocks menu (creative mode only)
+    default: true
