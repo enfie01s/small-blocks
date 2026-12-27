@@ -1,7 +1,40 @@
 # SmallBlocks
 
-A Minecraft server plugin that cuts full blocks into thin pieces. Different pieces can share one block space,
-like the Microblocks mod. Players don't need a mod or a resource pack.
+**Build with pieces smaller than a block, on a normal Minecraft server.** SmallBlocks cuts full blocks into slabs,
+panels, covers, strips, posts and corners, and lets them share one block space. Make real tables, chairs,
+bookcases and window frames, with no mod or resource pack for players to install.
+
+![A room with a table, two chairs, a filled bookcase, shelves, a window frame and a chequered rug, all made of small pieces](docs/images/room.jpg)
+
+*Drawn from the plugin's real piece sizes. In the game, pieces use Minecraft's own textures.*
+
+## What makes it good
+
+- **Nothing for players to install.** It's a server plugin, so anyone on Java Edition 1.20.5 or newer can join and build.
+- **Pieces share a block space.** A table top and four legs fit in one block.
+- **You can stand on them.** Pieces are solid in their own shape, down to a post a quarter of a block wide.
+- **You see it before you place it.** A glowing outline shows where the piece will go, and it's cut to fit
+  beside what's already there.
+- **Over 300 blocks to cut**, in seven shapes, at an ordinary stonecutter. Nothing is wasted: the pieces from one block
+  always add up to that block.
+- **Your protection still works.** Claims, spawn protection and build permissions apply as they do to normal blocks.
+- **Big builds stay fast.** Pieces only become solid near players, with a limit for each player. In a test with 10,000 pieces on a
+  Mac, the server took about 9 ms a tick with five players nearby. It has 50 ms to spend.
+- **Builds are saved in the world**, so your normal backups include them.
+
+## The pieces
+
+![The seven pieces: slab, panel, cover, quarter block, strip, post and corner](docs/images/pieces.png)
+
+| Piece | Size | From one block |
+| --- | --- | --- |
+| Slab | 1/2 thick | 2 |
+| Panel | 1/4 thick | 4 |
+| Cover | 1/8 thick | 8 |
+| Quarter Block | 1/2 by 1/2, full length | 4 |
+| Strip | 1/4 by 1/4, full length | 16 |
+| Post | 1/4 by 1/4, through the middle | 16 |
+| Corner | 1/2 each way | 8 |
 
 ## Installing
 
@@ -13,57 +46,84 @@ To get the jar, build it (see [Changing the plugin](#changing-the-plugin)) or do
 
 ## Using it
 
-1. Put a full block (planks, stone, logs, wool, glass and so on) in a **stonecutter** and choose a piece:
-
-   | Piece | Size | From one block |
-   | --- | --- | --- |
-   | Slab | 1/2 thick | 2 |
-   | Panel | 1/4 thick | 4 |
-   | Cover | 1/8 thick | 8 |
-   | Quarter Block | 1/2 by 1/2, full length | 4 |
-   | Strip | 1/4 by 1/4, full length | 16 |
-   | Post | 1/4 by 1/4, through the middle | 16 |
-   | Corner | 1/2 each way | 8 |
-
-2. Hold the piece. A glowing outline shows where it will go: click the **middle** of a face to lay it flat,
-   or near an **edge or corner** to put it there.
-3. **Right-click** to place it. A piece is shortened to fit beside the ones already in that space,
-   in the gap you click.
+1. Put a full block (planks, stone, logs, wool, glass and so on) in a **stonecutter** and choose a piece.
+2. Hold the piece and look at where you want it. Aim at the **middle** of a face to lay it flat, or near an **edge
+   or corner** to put it there. The outline shows where it will go.
+3. **Right-click** to place it. It's shortened to fit beside the pieces already in that space, in the gap you click.
 4. **Left-click** a piece to take it back.
 
-In creative mode, `/smallblocks` opens a menu: click a block, then a piece, to get 64 of it. Add part of a name
-to see only those blocks, such as `/smallblocks oak`. It doesn't open in survival, where pieces have to be cut.
-Pieces can't be listed in the creative inventory itself.
+![In the game: a table made of a panel on a post, with the white outline showing where the next panel will go](docs/images/in-game.jpg)
 
-For a table, put the panel at the top of the space first, then the strips under it as legs.
+*In the game: the white outline shows where the next panel will go.*
 
-Pieces can't be turned back into blocks, and normal blocks can't share a space with them. Explosions and
-pistons don't move or break them.
+### Example: a table in one block
 
-Placing and breaking follow the same rules as normal blocks: claims (such as
-GriefPrevention), EssentialsAntiBuild and spawn protection all apply. Players also need the `smallblocks.use` permission, which everyone has unless
-you deny it in a permissions plugin, and `smallblocks.menu` for the creative menu.
+![Three steps: a panel at the top, strips under it as legs, and the finished table of five pieces](docs/images/table.png)
+
+1. Place a **panel** against the top of the space.
+2. Click near each corner of the floor below it with a **strip**. Each one is cut to fit under the panel.
+
+Some more ideas:
+
+| To make | Use |
+| --- | --- |
+| A chair | A slab for the seat and an upright panel for the back |
+| A bookcase | Panels for the sides and shelves, then upright panels and covers in different colours as books |
+| A window | A glass cover with strips round it |
+| A rug or carpet | Covers on the floor |
+| Skirting boards and shelves | Strips along the wall |
+
+### Creative mode
+
+`/smallblocks` opens a menu: click a block, then a piece, to get 64 of it. Add part of a name to see only those
+blocks, such as `/smallblocks oak`. It doesn't open in survival, where pieces have to be cut.
+
+### Permissions
+
+Everyone has both of these unless you deny them in a permissions plugin.
+
+| Permission | What it allows |
+| --- | --- |
+| `smallblocks.use` | Placing and breaking pieces |
+| `smallblocks.menu` | Opening the `/smallblocks` menu in creative mode |
+
+## Take care with these commands
+
+Pieces are entities, not blocks, so commands that clear entities can delete them and commands that clear blocks
+can miss them.
+
+> [!WARNING]
+> **`/killall all` (EssentialsX) and `/kill @e` delete every piece in the loaded world for good.** No items drop,
+> and WorldEdit's `//undo` can't bring them back: only a backup can. To clear mobs, use `/killall mobs` or
+> `/killall monsters`, which leave pieces alone.
+
+| Command | What happens to pieces |
+| --- | --- |
+| `/killall all` | **All deleted** |
+| `/kill @e`, `/kill @e[type=!player]` | **All deleted** |
+| `/killall mobs`, `/killall monsters` | Kept |
+| `//cut -e` | Deleted in the selection. `//undo` brings them back |
+| `//cut`, `//set air` | Kept, left floating |
+| `//set stone` | Kept, hidden inside the new blocks |
+| `/remove all`, `/butcher -f` (WorldEdit) | Kept |
+| `//copy -e`, then `//paste -e` | Copied |
+| `//copy` without `-e` | Not copied |
+
+More about WorldEdit:
+
+- `-e` includes other entities in the selection too, such as item frames, armour stands and animals.
+- `//rotate` works in quarter turns to the left or right. **`//flip`, and tipping pieces over with `//rotate`, don't work
+  properly**: pieces end up in the wrong place in their space.
+- Pasting onto a piece that's already there keeps the old one.
 
 ## Known limits
 
+- Bedrock players (through Geyser) probably can't see pieces, but can still bump into them.
 - A piece shows the whole block's texture squeezed to its size. Plugins can't crop it without a resource pack.
-- Players on Bedrock probably can't see pieces, but can still bump into them.
-- Java players need version 1.20.5 or newer for solid pieces to be the right size.
-- A cover with no block behind it is solid to 1/4 of a block, not 1/8, to keep the server fast.
+- Pieces can't be turned back into blocks, and normal blocks can't share a space with them.
 - Pieces are solid only near players. Animals and dropped items further away fall through them.
-
-## WorldEdit and clearing entities
-
-Small blocks are entities, so WorldEdit only includes them when told to: `//cut -e` removes them, and
-`//copy -e` with `//paste -e` copies them. `//set air` and a plain `//cut` leave them floating. `-e` includes
-every other entity in the selection too, such as item frames.
-
-- `//undo` brings removed pieces back.
-- `//rotate` works in quarter turns to the left or right. `//flip` and tipping pieces over don't.
-- Pasting onto a piece that's already there keeps the old one.
-
-**`/killall all` and `/kill @e` delete every piece in the loaded world for good.** Use `/killall mobs` or
-`/killall monsters` instead.
+- A cover with no block behind it is solid to 1/4 of a block, not 1/8, to keep the server fast.
+- Explosions and pistons don't move or break pieces.
 
 ## Settings
 
