@@ -142,3 +142,8 @@ Game rules see those shulkers as monsters. SmallBlocks lets its own through clai
 If you remove the plugin, pieces stay visible but can't be broken or stood on. To remove them all as well,
 run `/minecraft:kill @e[type=minecraft:block_display]` in each area first. That also removes any other
 plugin's block displays.
+
+## Licence
+
+[GPL-3.0](LICENSE). You can use, change and share SmallBlocks, but if you share a changed version you must share its
+source under the same licence.
