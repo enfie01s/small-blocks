@@ -11,9 +11,11 @@ bookcases and window frames, with no mod for players to install.
 ## What makes it good
 
 - **Nothing for players to install.** It's a server plugin, so anyone on Java Edition 1.20.5 or newer can join and build.
+- **Bedrock players see it too.** Phones, tablets and consoles that join through [Geyser](https://geysermc.org) see each
+  piece in its real shape and texture, in the world and in the inventory.
 - **Each piece has its own picture** in the inventory and the stonecutter, from a small resource pack the server offers.
 - **Pieces share a block space.** A table top and four legs fit in one block.
-- **You can stand on them.** Pieces are solid in their own shape, down to a post a quarter of a block wide.
+- **You can stand on them.** Pieces are solid in their own shape, down to a strip an eighth of a block wide.
 - **You see it before you place it.** A glowing outline shows where the piece will go, and it's cut to fit
   beside what's already there.
 - **Over 300 blocks to cut**, in seven shapes, at an ordinary stonecutter. Nothing is wasted: the pieces from one block
@@ -33,7 +35,7 @@ bookcases and window frames, with no mod for players to install.
 | Panel | 1/4 thick | 4 |
 | Cover | 1/8 thick | 8 |
 | Quarter Block | 1/2 by 1/2, full length | 4 |
-| Strip | 1/4 by 1/4, full length | 16 |
+| Strip | 1/8 by 1/8, full length | 64 |
 | Post | 1/4 by 1/4, through the middle | 16 |
 | Corner | 1/2 each way | 8 |
 
@@ -41,13 +43,16 @@ bookcases and window frames, with no mod for players to install.
 
 Java players are offered a small resource pack (about 1.5 MB) when they join. It shows each piece in its real shape
 and texture. Players who say no can still do everything: pieces then borrow the nearest picture the game has, such
-as a trapdoor for a panel, or the full block. Bedrock players, and Java versions older than 26.1.2, see those too.
+as a trapdoor for a panel, or the full block. Java versions older than 26.1.2 see those too.
 
 Players download the pack from this plugin's releases, not from your server. To turn it off, set `resource-pack: false`.
 
+Bedrock players get their own pictures through Geyser, whichever way that is set.
+
 ## Installing
 
-It needs [Paper](https://papermc.io) 26.1.2 and Java 25, and no other plugins. Put the jar in the server's
+It needs [Paper](https://papermc.io) 26.1.2 and Java 25, and no other plugins. To show pieces to Bedrock players, have
+Geyser 2.13 or newer on the same server as a plugin: SmallBlocks finds it by itself. Put the jar in the server's
 `plugins` folder and restart. To update, replace the old jar: pieces and settings are kept.
 
 Download the jar from [Releases](../../releases). The [changelog](CHANGELOG.md) lists what each version changed.
@@ -126,12 +131,14 @@ More about WorldEdit:
 
 ## Known limits
 
-- Bedrock players (through Geyser) probably can't see pieces, but can still bump into them.
+- Bedrock players see the 200 pieces nearest them (`bedrock-pieces` in the settings), and don't see the outline.
+- A major Geyser update can stop Bedrock players seeing pieces until SmallBlocks is updated.
 - A piece shows the whole block's texture squeezed to its size. Its picture in the inventory is cropped
   instead, so the two can look a little different.
 - Pieces can't be turned back into blocks, and normal blocks can't share a space with them.
 - Pieces are solid only near players. Animals and dropped items further away fall through them.
-- A cover with no block behind it is solid to 1/4 of a block, not 1/8, to keep the server fast.
+- A cover with no block behind it is solid to 1/4 of a block, not 1/8, to keep the server fast. So are strips that
+  share a space with other pieces, such as table legs.
 - Explosions and pistons don't move or break pieces.
 
 ## Settings

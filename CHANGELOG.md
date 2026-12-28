@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+
+- Bedrock players who join through Geyser see pieces in their real shape and texture, in the world, the inventory and
+  the `/smallblocks` menu. They have nothing to install. It needs Geyser 2.13 or newer.
+- Pieces are solid in the right place for Bedrock players.
+- New setting `bedrock-pieces`: how many of the nearest pieces each Bedrock player sees, 200 to start with. `0` turns
+  Bedrock support off.
+- Strips are 1/8 of a block thick instead of 1/4, and one block makes 64. Strips already placed stay as they are, but
+  breaking one gives a new thin strip, and strips you already have are placed as thin ones.
+
 ## 1.2.0
 
 - Pieces have their own pictures in the inventory, the stonecutter and the `/smallblocks` menu, from a resource pack

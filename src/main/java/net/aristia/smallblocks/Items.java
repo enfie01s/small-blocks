@@ -13,6 +13,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.StonecuttingRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 
 /** Pieces as items, and cutting them in a stonecutter. */
@@ -42,9 +43,10 @@ final class Items {
         ItemStack item = new ItemStack(BASE, amount);
         ItemMeta meta = item.getItemMeta();
         meta.itemName(Component.translatable(material.translationKey()).append(Component.text(" " + shape.label)));
-        meta.setItemModel(looksLike(shape, material).getKey());
+        meta.setItemModel(model(shape, material));
         meta.setRarity(ItemRarity.COMMON);
         meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, shape.id() + ";" + material.name());
+        setLabel(meta, label(shape, material));
         item.setItemMeta(meta);
         return item;
     }
@@ -62,13 +64,37 @@ final class Items {
         return material == null ? null : new Held(Shape.byId(parts[0]), material);
     }
 
-    /** Takes the shimmer off pieces made before 1.2.0, so they stack with new ones. */
-    void removeShimmer(Inventory inventory) {
+    /** What Geyser, which can't read the saved details, knows a piece by. */
+    static String label(Shape shape, Material material) {
+        return shape.id() + "_" + material.getKey().getKey();
+    }
+
+    private static void setLabel(ItemMeta meta, String label) {
+        CustomModelDataComponent data = meta.getCustomModelDataComponent();
+        data.setStrings(List.of(label));
+        meta.setCustomModelDataComponent(data);
+    }
+
+    /** Makes pieces from older versions the same as new ones, so they stack: no shimmer, and a label for Geyser. */
+    void refresh(Inventory inventory) {
         for (ItemStack item : inventory.getContents()) {
-            if (read(item) != null && item.getItemMeta().hasEnchantmentGlintOverride()) {
-                item.editMeta(meta -> meta.setEnchantmentGlintOverride(null));
+            Held held = read(item);
+            if (held == null) {
+                continue;
+            }
+            String label = label(held.shape(), held.material());
+            ItemMeta meta = item.getItemMeta();
+            if (meta.hasEnchantmentGlintOverride() || !meta.getCustomModelDataComponent().getStrings().equals(List.of(label))) {
+                meta.setEnchantmentGlintOverride(null);
+                setLabel(meta, label);
+                item.setItemMeta(meta);
             }
         }
+    }
+
+    /** The item model a piece asks for, which Geyser looks up pictures by. */
+    static NamespacedKey model(Shape shape, Material material) {
+        return looksLike(shape, material).getKey();
     }
 
     /** The nearest thing the game has a picture of, or the block itself, for players without the resource pack. */

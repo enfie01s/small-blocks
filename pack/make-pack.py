@@ -22,7 +22,7 @@ SHAPES = {
     "panel": ((0, 0, 0, 16, 4, 16), ["_trapdoor"]),
     "cover": ((0, 0, 0, 16, 2, 16), ["_pressure_plate"]),
     "quarter_block": ((0, 0, 0, 16, 8, 8), ["_stairs"]),
-    "strip": ((0, 0, 0, 16, 4, 4), []),
+    "strip": ((0, 0, 0, 16, 2, 2), []),
     "post": ((6, 0, 6, 10, 16, 10), ["_fence", "_wall"]),
     "corner": ((0, 0, 0, 8, 8, 8), ["_button"]),
 }

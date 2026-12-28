@@ -8,7 +8,7 @@ public enum Shape {
     PANEL(Kind.FACE, 2, 4, "Panel"),
     COVER(Kind.FACE, 1, 8, "Cover"),
     QUARTER_BLOCK(Kind.EDGE, 4, 4, "Quarter Block"),
-    STRIP(Kind.EDGE, 2, 16, "Strip"),
+    STRIP(Kind.EDGE, 1, 64, "Strip"),
     POST(Kind.POST, 2, 16, "Post"),
     CORNER(Kind.CORNER, 4, 8, "Corner");
 
