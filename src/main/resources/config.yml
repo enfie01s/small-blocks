@@ -21,3 +21,7 @@ view-distance: 48
 # Offers Java players a small resource pack when they join, so pieces have their own pictures in the inventory.
 # Anyone who says no sees the nearest thing the game has. Players download it from GitHub, not from this server.
 resource-pack: true
+
+# Shows pieces to Bedrock players who join through Geyser, up to this many of the nearest for each player. Lower is
+# smoother on phones. 0 turns it off.
+bedrock-pieces: 200

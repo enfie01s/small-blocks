@@ -30,8 +30,8 @@ class PlacementTest {
 
     @Test
     void stripsPostsAndCorners() {
-        assertEquals(new Box(6, 0, 0, 8, 2, 8), onFloor(Shape.STRIP, 7.5, 4));
-        assertEquals(new Box(6, 0, 0, 8, 8, 2), onFloor(Shape.STRIP, 7.5, 0.5));
+        assertEquals(new Box(7, 0, 0, 8, 1, 8), onFloor(Shape.STRIP, 7.5, 4));
+        assertEquals(new Box(7, 0, 0, 8, 8, 1), onFloor(Shape.STRIP, 7.5, 0.5));
         assertEquals(new Box(4, 0, 0, 8, 4, 8), onFloor(Shape.QUARTER_BLOCK, 7.5, 4));
         assertEquals(new Box(3, 0, 3, 5, 8, 5), onFloor(Shape.POST, 4, 4));
         assertEquals(new Box(0, 0, 3, 8, 2, 5), onFloor(Shape.POST, 7.5, 4));

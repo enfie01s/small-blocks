@@ -10,7 +10,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 
 /** config.yml. */
 record Settings(Set<Shape> shapes, int maxPieces, int maxCubes, double solidDistance, double viewDistance,
-                Set<Material> blocked, boolean resourcePack) {
+                Set<Material> blocked, boolean resourcePack, int bedrockPieces) {
     private static final Set<Material> NEVER = EnumSet.of(Material.TNT, Material.BEDROCK, Material.BARRIER,
         Material.SPAWNER, Material.END_PORTAL_FRAME, Material.REINFORCED_DEEPSLATE, Material.BUDDING_AMETHYST);
 
@@ -34,7 +34,8 @@ record Settings(Set<Shape> shapes, int maxPieces, int maxCubes, double solidDist
         }
         return new Settings(shapes, config.getInt("max-pieces-per-chunk"), config.getInt("max-solid-cubes-per-chunk"),
             Math.clamp(config.getDouble("solid-distance"), 3, 16), Math.clamp(config.getDouble("view-distance"), 8, 128),
-            blocked, config.getBoolean("resource-pack"));
+            blocked, config.getBoolean("resource-pack"),
+            Math.clamp(config.getInt("bedrock-pieces"), 0, 1000));
     }
 
     /** Plain full blocks, and glass. */

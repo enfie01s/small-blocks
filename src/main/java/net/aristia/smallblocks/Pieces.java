@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -27,6 +28,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Shulker;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -58,6 +60,9 @@ final class Pieces {
     private final List<BlockDisplay> added = new ArrayList<>();
     private Map<UUID, Location> lastSeen = Map.of();
     private boolean warned;
+    /** Where each cube in the world is, for Geyser's threads, which can't look at entities. */
+    private final Map<UUID, Vector> cubePlaces = new ConcurrentHashMap<>();
+    private int changes;
 
     Pieces(SmallBlocks plugin) {
         this.plugin = plugin;
@@ -84,6 +89,37 @@ final class Pieces {
 
     boolean isCube(Entity entity) {
         return entity instanceof Shulker && entity.getPersistentDataContainer().has(cubeKey);
+    }
+
+    /** Where a cube is, or null if this isn't one. */
+    Vector cubePlace(UUID entity) {
+        return cubePlaces.get(entity);
+    }
+
+    /** Goes up whenever a piece comes or goes. */
+    int changes() {
+        return changes;
+    }
+
+    /** The pieces nearest a place, closest first. */
+    List<Piece> nearest(Location at, double distance, int most) {
+        if (most <= 0) {
+            return List.of();
+        }
+        List<Map.Entry<Double, Piece>> found = new ArrayList<>();
+        int chunks = (int) Math.ceil(distance / 16);
+        for (int cx = -chunks; cx <= chunks; cx++) {
+            for (int cz = -chunks; cz <= chunks; cz++) {
+                for (Cell cell : chunk(at.getWorld(), (at.getBlockX() >> 4) + cx, (at.getBlockZ() >> 4) + cz).values()) {
+                    double away = cell.distanceSquared(at.getX(), at.getY(), at.getZ());
+                    if (away <= distance * distance) {
+                        cell.pieces.forEach(piece -> found.add(Map.entry(away, piece)));
+                    }
+                }
+            }
+        }
+        found.sort(Map.Entry.comparingByKey());
+        return found.stream().limit(most).map(Map.Entry::getValue).toList();
     }
 
     int count(Block block) {
@@ -146,11 +182,13 @@ final class Pieces {
             .computeIfAbsent(Chunk.getChunkKey(block.getX() >> 4, block.getZ() >> 4), k -> new HashMap<>())
             .computeIfAbsent(block.getBlockKey(), k -> new Cell(block));
         cell.pieces.add(piece);
+        changes++;
         return cell;
     }
 
     /** Works out a space's cubes again after its pieces or neighbours changed. */
     private void update(Cell cell) {
+        changes++;
         if (cell.pieces.isEmpty()) {
             forget(cell);
             return;
@@ -164,6 +202,7 @@ final class Pieces {
     }
 
     private void forget(Cell cell) {
+        changes++;
         removeCubes(cell);
         Map<Long, Map<Long, Cell>> chunks = worlds.get(cell.world.getUID());
         if (chunks == null) {
@@ -272,6 +311,7 @@ final class Pieces {
 
     /** Something other than this plugin removed an entity (a command, say). */
     void removedByOthers(Entity entity) {
+        cubePlaces.remove(entity.getUniqueId());
         if (entity instanceof BlockDisplay && entity.getPersistentDataContainer().has(pieceKey)) {
             Cell cell = at(entity.getLocation().getBlock());
             if (cell != null && cell.pieces.removeIf(p -> p.display().equals(entity))) {
@@ -436,20 +476,24 @@ final class Pieces {
             s.setPersistent(false);
             s.setRemoveWhenFarAway(false); // also keeps it out of the monster limit
             s.getPersistentDataContainer().set(cubeKey, PersistentDataType.BOOLEAN, true);
+            cubePlaces.put(s.getUniqueId(), at.toVector());
         });
         seat.addPassenger(shulker);
         return seat;
     }
 
     private void removeCubes(Cell cell) {
-        cell.seats.values().forEach(Pieces::removeCube);
+        cell.seats.values().forEach(this::removeCube);
         cell.seats.clear();
         cell.active = false;
         active.remove(cell);
     }
 
-    private static void removeCube(ItemDisplay seat) {
-        seat.getPassengers().forEach(Entity::remove);
+    private void removeCube(ItemDisplay seat) {
+        for (Entity cube : seat.getPassengers()) {
+            cubePlaces.remove(cube.getUniqueId());
+            cube.remove();
+        }
         seat.remove();
     }
 

@@ -11,6 +11,7 @@ public final class SmallBlocks extends JavaPlugin {
     private Pieces pieces;
     private Items items;
     private Building building;
+    private Bedrock bedrock;
 
     @Override
     public void onEnable() {
@@ -25,6 +26,14 @@ public final class SmallBlocks extends JavaPlugin {
                 getServer().getPluginManager().registerEvents(new Pack(this), this);
             } catch (IOException e) {
                 getLogger().warning("Players won't be offered the inventory pictures: " + e);
+            }
+        }
+        if (settings.bedrockPieces() > 0 && getServer().getPluginManager().isPluginEnabled("Geyser-Spigot")) {
+            try {
+                bedrock = new Bedrock(this, pieces, items);
+                getServer().getScheduler().runTaskTimer(this, bedrock::update, 20, 10);
+            } catch (IOException | RuntimeException | LinkageError e) {
+                getLogger().warning("Bedrock players won't see pieces: this was made for Geyser 2.13. " + e);
             }
         }
         Menu menu = new Menu(this, items);
@@ -52,6 +61,9 @@ public final class SmallBlocks extends JavaPlugin {
     public void onDisable() {
         if (building != null) {
             building.close();
+            if (bedrock != null) {
+                bedrock.close();
+            }
             pieces.close();
             items.removeRecipes();
         }

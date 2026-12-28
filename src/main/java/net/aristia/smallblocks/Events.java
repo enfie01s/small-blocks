@@ -55,12 +55,12 @@ final class Events implements Listener {
 
     @EventHandler
     void onJoin(PlayerJoinEvent event) {
-        items.removeShimmer(event.getPlayer().getInventory());
+        items.refresh(event.getPlayer().getInventory());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     void onOpen(InventoryOpenEvent event) {
-        items.removeShimmer(event.getInventory());
+        items.refresh(event.getInventory());
     }
 
     // Clicks. A piece is clicked through its cube or, before that is there, through whatever is behind it.

@@ -3,6 +3,7 @@ version: ${project.version}
 main: net.aristia.smallblocks.SmallBlocks
 api-version: '1.21'
 description: Slabs, panels, covers, quarter blocks, strips, posts and corners that share a block space.
+softdepend: [Geyser-Spigot]
 permissions:
   smallblocks.use:
     description: Place and break small blocks
